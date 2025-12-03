@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>공정무역 초콜릿 가격 협상 활동지 (Lovely Ver.)</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: 'Jua' 폰트 추가 -->
+    <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+    <!-- PDF & Chart Generation Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" xintegrity="sha512-BNaRQnYJYiPSqHHDb58B0yaPfCu+Wgds8Gp/gU33kqBtgNS4tSPHuGibyoVBL5gI9kLmbG0Czd//HlnMVcsiNQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" xintegrity="sha512-qZvrmS2ekKPF2mSznTQsxqPgnpkI4DNTlrdUmTzrDgektczlKNRRhy5X5AAOnx5S09ydFYWWNSfcEqDTTHgtNA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #fff1f2; /* Rose-50 배경 */
+            color: #4a4a4a;
+            line-height: 1.6;
+        }
+        .container-wrapper {
+            max-width: 800px;
+            margin: 2rem auto;
+        }
+        .pdf-page {
+            background-color: #fff;
+            border-radius: 24px; /* 더 둥글게 */
+            box-shadow: 0 10px 30px rgba(255, 182, 193, 0.4); /* 핑크빛 그림자 */
+            padding: 2.5rem;
+            border: 2px solid #ffe4e6; /* Rose-100 테두리 */
+            margin-bottom: 2rem;
+            page-break-after: always;
+            position: relative;
+        }
+        /* 다꾸 스티커 느낌의 헤더 */
+        h1, h2, h3 {
+            font-family: 'Jua', sans-serif;
+            font-weight: 400; /* 주아체는 굵기 고정 */
+            color: #db2777; /* Pink-600 */
+        }
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin-top: 1rem;
+            margin-bottom: 2rem;
+            table-layout: fixed;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid #fecdd3;
+        }
+        th, td {
+            border-bottom: 1px solid #fecdd3; /* Rose-200 */
+            border-right: 1px solid #fecdd3;
+            padding: 0.8rem 1rem;
+            text-align: left;
+            word-wrap: break-word;
+            vertical-align: middle;
+        }
+        th:last-child, td:last-child {
+            border-right: none;
+        }
+        tr:last-child td {
+            border-bottom: none;
+        }
+        th {
+            background-color: #fff0f5; /* Lavender Blush */
+            font-weight: normal;
+            font-family: 'Jua', sans-serif;
+            font-size: 1.1rem;
+            color: #be185d; /* Pink-700 */
+            text-align: center;
+        }
+        /* 입력 필드 스타일: 밑줄 점선 노트 스타일 */
+        input[type="text"], input[type="number"] {
+            border: none;
+            border-bottom: 2px dashed #fda4af; /* Rose-300 점선 */
+            width: 100%;
+            padding: 0.25rem 0.5rem;
+            background-color: transparent;
+            font-size: 0.95rem;
+            color: #555;
+            transition: all 0.3s;
+            font-family: 'Noto Sans KR', sans-serif;
+        }
+        input[type="text"]:focus, input[type="number"]:focus, textarea:focus {
+            outline: none;
+            border-bottom-color: #db2777;
+            background-color: #fff5f7;
+        }
+        /* 숫자 입력 필드 화살표 숨기기 */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        textarea {
+            width: 100%;
+            border: 2px solid #fecdd3;
+            border-radius: 12px;
+            padding: 0.75rem;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            resize: vertical;
+            min-height: 60px;
+            background-color: #fffbfc;
+            transition: all 0.3s;
+        }
+        textarea:focus {
+            border-color: #db2777;
+            box-shadow: 0 0 0 3px rgba(219, 39, 119, 0.1);
+        }
+        .section-title {
+            background-color: #ffe4e6; /* Rose-100 */
+            padding: 0.75rem 1.5rem;
+            border-radius: 50px; /* 캡슐 모양 */
+            margin-bottom: 1.5rem;
+            text-align: center;
+            font-size: 1.6rem;
+            color: #db2777;
+            border: 2px dashed #f43f5e; /* Rose-500 점선 테두리 */
+            display: inline-block;
+            width: 100%;
+        }
+        #downloadBtn:disabled {
+            background-color: #cbd5e1;
+            cursor: not-allowed;
+            transform: none;
+            background-image: none;
+        }
+        .print-button-container {
+            text-align: center;
+            margin-top: 1rem;
+            margin-bottom: 3rem;
+            position: sticky;
+            bottom: 20px;
+            z-index: 100;
+        }
+        
+        /* 포인트 아이콘 */
+        .deco-icon {
+            display: inline-block;
+            margin-right: 5px;
+        }
+
+        /* PDF 생성 시 적용되는 스타일 */
+        @media print {
+            body { background-color: #fff !important; -webkit-print-color-adjust: exact; }
+            .container-wrapper { box-shadow: none !important; margin: 0; padding: 0; width: 100%; max-width: 100%; }
+            .pdf-page {
+                box-shadow: none !important;
+                border: none !important;
+                margin: 0;
+                padding: 1cm;
+                width: 100% !important;
+                max-width: none !important;
+                page-break-after: always;
+            }
+            .print-button-container { display: none !important; }
+            textarea { border: 1px solid #fecdd3 !important; }
+            .section-title { border: 2px solid #fecdd3 !important; } /* 인쇄시 점선이 잘 안나올 수 있어 실선으로 */
+        }
+    </style>
+</head>
+<body class="selection:bg-pink-200 selection:text-pink-900">
+    <div class="container-wrapper" id="captureArea">
+        <!-- Page 1: 모둠 기본 정보 -->
+        <div class="pdf-page">
+            <div class="text-center mb-6">
+                <span class="text-4xl">🎀</span>
+                <h1 class="text-4xl mt-2 mb-2 text-pink-600" style="text-shadow: 2px 2px 0px #ffe4e6;">공정무역 초콜릿 가격 협상</h1>
+                <p class="text-center text-sm text-pink-400">Lovely Fair Trade Project ✨</p>
+            </div>
+            
+            <h2 class="section-title">1. 우리 모둠 소개</h2>
+            <div class="bg-pink-50 rounded-2xl p-6 mb-6 border border-pink-100">
+                <div class="grid grid-cols-2 gap-6">
+                    <div>
+                        <label for="teamName" class="block text-pink-600 font-family-jua text-lg mb-2">🏷️ 모둠 이름</label>
+                        <input type="text" id="teamName" class="block w-full text-lg" placeholder="예: 핑크초코">
+                    </div>
+                    <div>
+                        <label for="activityDate" class="block text-pink-600 font-family-jua text-lg mb-2">📅 활동 날짜</label>
+                        <input type="text" id="activityDate" class="block w-full text-lg" placeholder="예: 2025.06.28">
+                    </div>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="min-w-full">
+                    <thead><tr><th style="width: 20%;">대표 역할</th><th style="width: 25%;">이름 (Name)</th><th>협상 전 가장 중요하게 생각한 것 💭</th></tr></thead>
+                    <tbody>
+                        <tr><td class="text-center text-pink-500 font-family-jua">농장주 대표 👩‍🌾</td><td><input type="text" placeholder="이름"></td><td><textarea placeholder="생존권, 정당한 노동 대가..."></textarea></td></tr>
+                        <tr><td class="text-center text-pink-500 font-family-jua">상인 대표 🚚</td><td><input type="text" placeholder="이름"></td><td><textarea placeholder="운송 리스크, 마진 확보..."></textarea></td></tr>
+                        <tr><td class="text-center text-pink-500 font-family-jua">대기업 대표 🏭</td><td><input type="text" placeholder="이름"></td><td><textarea placeholder="대량 생산 효율, 브랜드 가치..."></textarea></td></tr>
+                        <tr><td class="text-center text-pink-500 font-family-jua">유통업 대표 📦</td><td><input type="text" placeholder="이름"></td><td><textarea placeholder="물류비 절감, 재고 관리..."></textarea></td></tr>
+                        <tr><td class="text-center text-pink-500 font-family-jua">소매업 대표 🏪</td><td><input type="text" placeholder="이름"></td><td><textarea placeholder="매장 임대료, 소비자 접근성..."></textarea></td></tr>
+                        <tr><td class="text-center text-pink-500 font-family-jua">노동자/아동 👧</td><td><input type="text" placeholder="이름"></td><td><textarea placeholder="학교에 가고 싶어요..."></textarea></td></tr>
+                        <tr><td class="text-center text-pink-500 font-family-jua">소비자 대표 🛒</td><td><input type="text" placeholder="이름"></td><td><textarea placeholder="착한 소비, 합리적 가격..."></textarea></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Page 2: 가격 시뮬레이션 결과 기록 (A) -->
+        <div class="pdf-page">
+            <h2 class="section-title">2. 현재 시장 상황 (A. 초기값)</h2>
+            <div class="bg-rose-50 p-5 rounded-2xl border-2 border-dashed border-rose-200 mb-6 text-sm text-rose-700">
+                💡 <strong>Guide:</strong> 시뮬레이터(게임)의 기본 설정값을 아래에 적어보세요.<br>
+                현재 초콜릿 시장이 얼마나 불공정한지 확인할 수 있어요 😢
+            </div>
+            <div class="overflow-x-auto mb-6">
+                 <table>
+                    <thead><tr><th>항목 (Item)</th><th>값 (Value)</th></tr></thead>
+                    <tbody>
+                        <tr><td>농장주 기본 생산 비용</td><td>1000원</td></tr>
+                        <tr><td>농장주/노동자 적정 이윤/임금</td><td>10%</td></tr>
+                        <tr><td>상인 마진</td><td>5%</td></tr>
+                        <tr><td>대기업 제조 비용</td><td>500원</td></tr>
+                        <tr><td>대기업 마진</td><td>20%</td></tr>
+                        <tr><td>유통업 물류/보관 비용</td><td>200원</td></tr>
+                        <tr><td>유통업 마진</td><td>15%</td></tr>
+                        <tr><td>소매업 매장 운영 비용</td><td>300원</td></tr>
+                        <tr><td>소매업 마진</td><td>30%</td></tr>
+                        <tr><td>공정무역 기금</td><td>5%</td></tr>
+                        <!-- 구조에 대한 의견 작성 -->
+                        <tr class="bg-pink-50">
+                            <td colspan="2" class="p-6">
+                                <p class="font-family-jua text-pink-600 text-lg mb-2">🤔 이 수익 구조, 공정하다고 생각하나요?</p>
+                                <textarea class="w-full p-4 border-2 border-pink-200 rounded-xl bg-white focus:border-pink-400" rows="3" placeholder="여러분의 솔직한 생각을 적어주세요! (예: 농장주가 너무 적게 가져가는 것 같아요...)"></textarea>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Page 3: 가격 시뮬레이션 결과 기록 (B) -->
+        <div class="pdf-page">
+            <h2 class="section-title">2. 우리가 만든 가격 (B. 조정값)</h2>
+            <div class="bg-purple-50 p-5 rounded-2xl border-2 border-dashed border-purple-200 mb-6 text-sm text-purple-700">
+                ✨ <strong>Magic Time:</strong> 아래에 숫자를 입력하면 <strong>다음 페이지의 그래프가 자동으로 변해요!</strong><br>
+                모두가 행복해질 수 있는 '착한 초콜릿' 가격을 만들어볼까요?
+            </div>
+            
+            <div class="overflow-x-auto">
+                <table id="team-values-table">
+                    <thead><tr><th style="width: 25%;">항목</th><th style="width: 25%;">우리가 조정한 값</th><th>그렇게 정한 이유 💬</th></tr></thead>
+                    <tbody>
+                        <!-- 비용 항목 -->
+                        <tr>
+                            <td>농장주 기본 생산 비용</td>
+                            <td><input type="number" id="cost_farm" class="chart-input input-cost" placeholder="원 (Won)" oninput="updateCharts()"></td>
+                            <td><textarea placeholder="이유..."></textarea></td>
+                        </tr>
+                        <tr>
+                            <td>대기업 제조 비용</td>
+                            <td><input type="number" id="cost_corp" class="chart-input input-cost" placeholder="원 (Won)" oninput="updateCharts()"></td>
+                            <td><textarea placeholder="이유..."></textarea></td>
+                        </tr>
+                        <tr>
+                            <td>유통업 물류/보관 비용</td>
+                            <td><input type="number" id="cost_dist" class="chart-input input-cost" placeholder="원 (Won)" oninput="updateCharts()"></td>
+                            <td><textarea placeholder="이유..."></textarea></td>
+                        </tr>
+                        <tr>
+                            <td>소매업 매장 운영 비용</td>
+                            <td><input type="number" id="cost_retail" class="chart-input input-cost" placeholder="원 (Won)" oninput="updateCharts()"></td>
+                            <td><textarea placeholder="이유..."></textarea></td>
+                        </tr>
+
+                        <!-- 마진 항목 -->
+                        <tr class="bg-pink-50"><td colspan="3" class="text-center text-sm font-bold text-pink-400 py-3 font-family-jua">▼ 이윤 및 마진율 (단위: %) ▼</td></tr>
+                        
+                        <tr>
+                            <td>농장주 이윤/임금</td>
+                            <td><input type="number" id="margin_farm" class="chart-input" placeholder="%" oninput="updateCharts()"></td>
+                            <td><textarea placeholder="이유..."></textarea></td>
+                        </tr>
+                        <tr>
+                            <td>상인 마진</td>
+                            <td><input type="number" id="margin_trader" class="chart-input" placeholder="%" oninput="updateCharts()"></td>
+                            <td><textarea placeholder="이유..."></textarea></td>
+                        </tr>
+                        <tr>
+                            <td>대기업 마진</td>
+                            <td><input type="number" id="margin_corp" class="chart-input" placeholder="%" oninput="updateCharts()"></td>
+                            <td><textarea placeholder="이유..."></textarea></td>
+                        </tr>
+                        <tr>
+                            <td>유통업 마진</td>
+                            <td><input type="number" id="margin_dist" class="chart-input" placeholder="%" oninput="updateCharts()"></td>
+                            <td><textarea placeholder="이유..."></textarea></td>
+                        </tr>
+                        <tr>
+                            <td>소매업 마진</td>
+                            <td><input type="number" id="margin_retail" class="chart-input" placeholder="%" oninput="updateCharts()"></td>
+                            <td><textarea placeholder="이유..."></textarea></td>
+                        </tr>
+                        <tr>
+                            <td>공정무역 기금</td>
+                            <td><input type="number" id="margin_fair" class="chart-input" placeholder="%" oninput="updateCharts()"></td>
+                            <td><textarea placeholder="이유..."></textarea></td>
+                        </tr>
+                        
+                        <tr class="bg-rose-100 border-t-2 border-rose-300">
+                            <td class="font-family-jua text-rose-600 text-lg">(최종) 소비자 가격</td>
+                            <td>
+                                <input type="text" class="text-rose-600 font-bold bg-transparent text-xl font-family-jua" placeholder="최종 가격">
+                                <div class="text-xs text-rose-400 mt-1 font-normal">💖 고정비용 합계: <span id="totalCostDisplay">0</span>원</div>
+                            </td>
+                            <td><textarea placeholder="우리가 이 가격을 결정한 이유는..."></textarea></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Page 4: 데이터 시각화 -->
+        <div class="pdf-page">
+            <h2 class="section-title">📊 한눈에 보는 결과 (Real-time)</h2>
+            <p class="text-center text-sm text-gray-400 mb-6">앞 페이지의 숫자를 바꾸면 그래프가 춤을 춰요! 💃</p>
+            <div class="grid md:grid-cols-2 gap-8 pt-4">
+               <div>
+                   <h4 class="text-center font-family-jua mb-4 text-xl text-purple-500">이윤/마진율 비교 (%)</h4>
+                   <canvas id="barChart"></canvas>
+               </div>
+               <div>
+                   <h4 class="text-center font-family-jua mb-4 text-xl text-pink-500">비용 항목 비율 (원)</h4>
+                    <div style="position: relative; height: 300px; width: 100%; display: flex; justify-content: center;">
+                        <canvas id="doughnutChart"></canvas>
+                    </div>
+               </div>
+            </div>
+        </div>
+
+        <!-- Page 5: 협상 과정 및 결과 분석 -->
+        <div class="pdf-page">
+            <h2 class="section-title">3. 우리의 협상 이야기</h2>
+            <div class="space-y-8">
+                <div class="bg-white rounded-xl">
+                    <label for="hardestNegotiation" class="block font-family-jua text-xl text-pink-600 mb-2">Q1. 가장 설득하기 어려웠던 친구(역할)는?</label>
+                    <textarea id="hardestNegotiation" rows="3" placeholder="예: 대기업 대표... 왜냐하면..."></textarea>
+                </div>
+                <div>
+                    <label for="conflictResolution" class="block font-family-jua text-xl text-pink-600 mb-2">Q2. 의견 충돌! 어떻게 해결했나요?</label>
+                    <textarea id="conflictResolution" rows="3" placeholder="예: 가위바위보? 아니면 대화로?"></textarea>
+                </div>
+                <div>
+                    <label for="reflectivity" class="block font-family-jua text-xl text-pink-600 mb-2">Q3. 우리 모둠의 점수는? (10점 만점)</label>
+                    <textarea id="reflectivity" rows="2" placeholder="⭐ 점수와 그 이유..."></textarea>
+                </div>
+                <div>
+                    <label for="fundDecision" class="block font-family-jua text-xl text-pink-600 mb-2">Q4. 공정무역 기금은 어디에 쓰면 좋을까요?</label>
+                    <textarea id="fundDecision" rows="3" placeholder="예: 아이들을 위한 학교나 병원..."></textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- Page 6: 활동 소감 및 배운 점 -->
+        <div class="pdf-page">
+            <h2 class="section-title">4. 활동을 마치며...</h2>
+            <div class="mb-8 p-6 bg-yellow-50 rounded-3xl border-2 border-yellow-100">
+                <label for="newLearnings" class="block font-family-jua text-xl text-yellow-600 mb-3">💡 오늘 새롭게 느낀 점</label>
+                <textarea id="newLearnings" rows="5" class="bg-white border-yellow-200 focus:border-yellow-400" placeholder="자유롭게 작성해주세요."></textarea>
+            </div>
+            <div class="p-6 bg-green-50 rounded-3xl border-2 border-green-100">
+                <label for="socialImpact" class="block font-family-jua text-xl text-green-600 mb-3">🌍 '착한 소비'란 무엇일까요?</label>
+                <textarea id="socialImpact" rows="5" class="bg-white border-green-200 focus:border-green-400" placeholder="내가 생각하는 착한 소비는..."></textarea>
+            </div>
+            <div class="text-center text-pink-300 text-sm mt-12 border-t border-pink-100 pt-6 font-family-jua">
+                &copy; 2025 Fair Trade Project | Designed for Students 💖
+            </div>
+        </div>
+    </div>
+    
+    <!-- Download Button Container -->
+    <div class="print-button-container container-wrapper px-4">
+        <button id="downloadBtn" onclick="downloadPDF()" class="bg-gradient-to-r from-pink-400 to-rose-500 hover:from-pink-500 hover:to-rose-600 text-white font-family-jua text-xl py-4 px-10 rounded-full shadow-xl transition duration-300 ease-in-out transform hover:scale-105 hover:rotate-1 w-full md:w-auto flex items-center justify-center gap-2 mx-auto border-4 border-white ring-4 ring-pink-200">
+            <span>💾 PDF로 저장해서 간직하기</span>
+        </button>
+    </div>
+
+    <script>
+        // 전역 차트 변수
+        let barChartInstance = null;
+        let doughnutChartInstance = null;
+
+        // 초기 실행
+        window.onload = function() {
+            initCharts(); 
+        };
+
+        function getNumericValue(elementId) {
+            const el = document.getElementById(elementId);
+            return el && el.value ? parseFloat(el.value) : 0;
+        }
+
+        function calculateCostSum() {
+            const sum = getNumericValue('cost_farm') + 
+                        getNumericValue('cost_corp') + 
+                        getNumericValue('cost_dist') + 
+                        getNumericValue('cost_retail');
+            document.getElementById('totalCostDisplay').innerText = sum.toLocaleString();
+        }
+
+        function updateCharts() {
+            calculateCostSum();
+
+            const initialMargins = {
+                '농장주': 10, '상인': 5, '대기업': 20, 
+                '유통업': 15, '소매업': 30, '기금': 5
+            };
+            const teamMargins = {
+                '농장주': getNumericValue('margin_farm'), 
+                '상인': getNumericValue('margin_trader'),
+                '대기업': getNumericValue('margin_corp'), 
+                '유통업': getNumericValue('margin_dist'),
+                '소매업': getNumericValue('margin_retail'), 
+                '기금': getNumericValue('margin_fair')
+            };
+
+            const teamCosts = {
+                '농장 생산비': getNumericValue('cost_farm'), 
+                '대기업 제조비': getNumericValue('cost_corp'),
+                '유통 물류비': getNumericValue('cost_dist'), 
+                '소매 운영비': getNumericValue('cost_retail')
+            };
+
+            if (barChartInstance) {
+                barChartInstance.data.datasets[1].data = Object.values(teamMargins);
+                barChartInstance.update();
+            } else {
+                initBarChart(initialMargins, teamMargins);
+            }
+
+            if (doughnutChartInstance) {
+                const newData = Object.values(teamCosts);
+                const hasData = newData.some(v => v > 0);
+                
+                if(hasData) {
+                     doughnutChartInstance.data.labels = Object.keys(teamCosts);
+                     doughnutChartInstance.data.datasets[0].data = newData;
+                     doughnutChartInstance.update();
+                }
+            } else {
+                initDoughnutChart(teamCosts);
+            }
+        }
+
+        function initCharts() {
+            const initialMargins = {'농장주': 10, '상인': 5, '대기업': 20, '유통업': 15, '소매업': 30, '기금': 5};
+            const teamMargins = {'농장주': 0, '상인': 0, '대기업': 0, '유통업': 0, '소매업': 0, '기금': 0};
+            const teamCosts = {'농장 생산비': 1, '대기업 제조비': 1, '유통 물류비': 1, '소매 운영비': 1};
+            
+            initBarChart(initialMargins, teamMargins);
+            initDoughnutChart(teamCosts);
+        }
+
+        function initBarChart(initialData, teamData) {
+            const ctx = document.getElementById('barChart').getContext('2d');
+            barChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(initialData),
+                    datasets: [
+                        { 
+                            label: '기본값 (%)', 
+                            data: Object.values(initialData), 
+                            backgroundColor: 'rgba(200, 200, 200, 0.4)', 
+                            borderColor: '#ccc', 
+                            borderWidth: 1,
+                            borderRadius: 8
+                        },
+                        { 
+                            label: '우리 모둠 (%)', 
+                            data: Object.values(teamData), 
+                            backgroundColor: 'rgba(244, 114, 182, 0.7)', // Pink-400
+                            borderColor: '#db2777', // Pink-600
+                            borderWidth: 2,
+                            borderRadius: 8
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    scales: { 
+                        y: { beginAtZero: true, max: 50, grid: { borderDash: [5, 5] } },
+                        x: { grid: { display: false } }
+                    },
+                    animation: { duration: 500 },
+                    plugins: { legend: { labels: { font: { family: 'Jua' } } } }
+                }
+            });
+        }
+
+        function initDoughnutChart(dataObj) {
+            const ctx = document.getElementById('doughnutChart').getContext('2d');
+            doughnutChartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(dataObj),
+                    datasets: [{
+                        label: '비용 (원)',
+                        data: Object.values(dataObj),
+                        // 파스텔 톤 차트 색상: Pink, Lavender, SkyBlue, Lemon
+                        backgroundColor: ['#f9a8d4', '#c4b5fd', '#7dd3fc', '#fde047'],
+                        borderWidth: 2,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { 
+                        legend: { position: 'bottom', labels: { font: { family: 'Jua' }, padding: 20 } } 
+                    },
+                    animation: { duration: 500 }
+                }
+            });
+        }
+
+        async function downloadPDF() {
+            const btn = document.getElementById('downloadBtn');
+            const originalText = btn.innerHTML;
+            
+            if (typeof html2canvas === 'undefined' || typeof window.jspdf === 'undefined') {
+                alert('잠시만 기다려주세요! 페이지 로딩 중입니다.');
+                return;
+            }
+
+            btn.innerHTML = '<span>⏳ 예쁘게 만드는 중...</span>';
+            btn.disabled = true;
+
+            try {
+                updateCharts();
+                await new Promise(r => setTimeout(r, 800));
+
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+                const pageSections = document.querySelectorAll('.pdf-page');
+
+                for (let i = 0; i < pageSections.length; i++) {
+                    const section = pageSections[i];
+                    
+                    const canvas = await html2canvas(section, {
+                        scale: 2,
+                        useCORS: true,
+                        logging: false,
+                        windowWidth: section.scrollWidth,
+                        onclone: (clonedDoc) => {
+                            // PDF 생성 시 Textarea 줄바꿈 처리 및 폰트 적용
+                            const textareas = clonedDoc.querySelectorAll('textarea');
+                            textareas.forEach(ta => {
+                                const div = clonedDoc.createElement('div');
+                                const style = window.getComputedStyle(ta);
+                                div.style.cssText = style.cssText;
+                                div.style.height = 'auto'; 
+                                div.style.minHeight = style.height;
+                                // 테두리 스타일 유지
+                                div.style.border = '2px solid #fecdd3';
+                                div.innerHTML = ta.value.replace(/\n/g, '<br>');
+                                ta.parentNode.replaceChild(div, ta);
+                            });
+                            
+                            const inputs = clonedDoc.querySelectorAll('input');
+                            inputs.forEach(inp => {
+                                const span = clonedDoc.createElement('span');
+                                const style = window.getComputedStyle(inp);
+                                span.style.cssText = style.cssText;
+                                span.style.border = 'none';
+                                span.style.borderBottom = '1px solid #fda4af';
+                                span.style.padding = '0 5px';
+                                span.innerText = inp.value;
+                                if(inp.value === '') span.innerText = ' ';
+                                inp.parentNode.replaceChild(span, inp);
+                            });
+                        }
+                    });
+
+                    const imgData = canvas.toDataURL('image/png', 0.95);
+                    const imgWidth = 210;
+                    const imgHeight = canvas.height * imgWidth / canvas.width;
+                    
+                    if (i > 0) pdf.addPage();
+                    pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
+                }
+
+                pdf.save('나만의_공정무역_활동지.pdf');
+
+            } catch (err) {
+                console.error(err);
+                alert("오류가 났어요 😢 브라우저 인쇄 기능을 이용해주세요!");
+            } finally {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>
